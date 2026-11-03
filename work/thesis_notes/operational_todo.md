@@ -10,6 +10,8 @@
 
 ## Task Aperti (Prossimi Passi)
 
+- [ ] **Include the November 3 updates in the next supervisor revision.** The author has not sent the updated PDF to the supervisor as of 2026-11-03. At the next thesis revision, retain the descriptive comparison of negative and positive tail calibration in Chapters 5--6 and the aligned appendix wording (commit `75b3136`), together with the removal of bold formatting from the H1--H5 references and verdict in Chapter 6 (already applied locally). Recompile and check the final PDF before the author sends it.
+
 - [x] **Recupero Testo Tagliato e Commento Ipotesi H1--H5 (Completato)**:
   - Reintegrata la Sottosezione 5.3.4 (*Predictive Accuracy Tests*) in Capitolo 5, documentando i test di Diebold-Mariano con correzione HAC a blocchi annuali per $H=5, 4, 1$ (Seed 88).
   - Allineata e sintetizzata la Sezione 5.4.4 (*Anomaly Space vs. Raw Yield*) con le metriche corrette ($66.8\%$ e $67.3\%$) e la scomposizione della varianza / confutazione del trend confounding.
