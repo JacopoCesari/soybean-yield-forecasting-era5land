@@ -1231,7 +1231,7 @@ def generate_table_a2_and_figure_a3():
         r"\bottomrule",
         r"\end{tabular*}",
         r"\vspace{0.2em}",
-        r"{\footnotesize \textit{Source: Author's calculation on USDA NASS and ECMWF ERA5-Land data ($2{,}025$ evaluations per horizon). In decile $D_1$ (severe shortfall), under-prediction persists under both trend models (residual $+6.74$ bu/ac under Base, $+8.38$ bu/ac under Full), proving that tail attenuation is governed by $L_2$ conditional shrinkage rather than detrending lag.}}",
+        r"{\footnotesize \textit{Source: Author's calculation on USDA NASS and ECMWF ERA5-Land data ($2{,}025$ evaluations per horizon).}}",
         r"\end{table}",
     ])
     
