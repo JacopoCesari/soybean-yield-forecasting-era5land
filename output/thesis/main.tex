@@ -15,6 +15,7 @@
 
 % Colors and typography
 \usepackage{xcolor}
+\usepackage[normalem]{ulem}
 \usepackage{amsmath, amsfonts, amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs, multirow, array}
@@ -22,6 +23,7 @@
 
 % Helper command for marking text/revisions (as provided in template)
 \newcommand{\red}[1]{\textcolor{red}{#1}}
+\newcommand{\deleted}[1]{\red{\sout{#1}}}
 
 % Bibliography with natbib and author-year citations
 \usepackage{natbib}
@@ -100,8 +102,11 @@
 % ------------------------------------------------------------------------------
 \pagenumbering{arabic}
 
+\begingroup
+\setlength{\emergencystretch}{4em}
 \include{chapters/01_introduction}
 \include{chapters/02_literature_review}
+\endgroup
 \include{chapters/03_data_and_study_area}
 
 \include{chapters/04_methodology}

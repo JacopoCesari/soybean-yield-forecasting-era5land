@@ -35,9 +35,12 @@ Training targets are $\epsilon_{c,t} = y_{c,t} - \hat{\tau}_{c,t}$. On held-out 
 \subsection{Daily Weather Aggregation and Feature Dimensionality}
 \label{sec:meth_temporal_mismatch}
 
-The prediction target is a single annual scalar per county ($\epsilon_{c,Y} \in \mathbb{R}$), while meteorological forcing operates daily across $K = 17$ indicators. Ingesting unconstrained daily weather across 365 days generates approximately $6{,}205$ features per county-year, inducing severe multicollinearity and variance inflation.
+\begingroup
+\setlength{\emergencystretch}{3em}
 
-To preserve phenological timing while restricting dimensionality, daily weather fields are aggregated into structured monthly blocks:
+The prediction target is a single annual scalar per county ($\epsilon_{c,Y} \in \mathbb{R}$), while \deleted{meteorological forcing operates daily across} \red{daily weather is represented by} $K = 17$ indicators. \deleted{Ingesting unconstrained daily weather across 365 days generates approximately} \red{Using a separate feature for each day and indicator would give} $6{,}205$ \red{weather }features per county-year\deleted{, inducing severe multicollinearity and variance inflation} \red{in a 365-day campaign}.
+
+To preserve \deleted{phenological} \red{seasonal} timing while restricting dimensionality, daily weather fields are aggregated \deleted{into structured monthly blocks:} \red{by calendar month. For example, we sum daily precipitation and average daily mean temperature. The rule below combines daily values $v_{k,d}$ into one summary $w_{k,j}$ per indicator and month.}
 \begin{equation}
     w_{k, j} = 
     \begin{cases}
@@ -46,7 +49,15 @@ To preserve phenological timing while restricting dimensionality, daily weather 
     \end{cases}
     \label{eq:monthly_aggregation_rule}
 \end{equation}
-where $\mathcal{K}_{\text{flux}} = \{P, SSRD, ET_0, P-ET_0, GDD, HD_{30}, HD_{35}, EDD_{30}\}$ denotes cumulative exposures, $\mathcal{K}_{\text{state}} = \{T_{\text{mean}}, T_{\text{max}}, T_{\text{min}}, T_{\text{dew}}, SM_1, SM_2, SM_3, VPD, SM_{\text{root}}\}$ designates environmental states, and $\mathcal{D}_j$ denotes calendar days in campaign month $j \in \{1, \dots, 12\}$. For each elapsed month $j$, this defines a 17-dimensional meteorological summary vector $\mathbf{w}_{c,Y,j} \in \mathbb{R}^{17}$. Monthly aggregation preserves dimensional stability ($P_H \le 206$) while aligning features with broader crop developmental phases \citep{Hoffman2020}. Sub-monthly tabular concatenation would induce severe multicollinearity on historical samples \citep{Sharmaetal2025}; high-frequency decad dynamics are evaluated separately through sequential deep architectures (Section~\ref{sec:meth_lstm}).
+where $\mathcal{K}_{\text{flux}} = \{P, SSRD, ET_0, P-ET_0, GDD, HD_{30}, HD_{35}, EDD_{30}\}$ denotes cumulative exposures, $\mathcal{K}_{\text{state}} = \{T_{\text{mean}}, T_{\text{max}}, T_{\text{min}}, T_{\text{dew}}, SM_1, SM_2, SM_3, VPD, SM_{\text{root}}\}$ designates environmental states, and $\mathcal{D}_j$ denotes calendar days in campaign month $j \in \{1, \dots, 12\}$. For each elapsed month $j$, this defines a 17-dimensional meteorological summary vector $\mathbf{w}_{c,Y,j} \in \mathbb{R}^{17}$.
+
+\red{At each forecast cutoff, the tabular input has one row per county-year. As in \citet{ChenZhang2026}, each indicator--month pair has its own predictor column. For example, June and July precipitation occupy separate columns in the same row. Only months observed by the cutoff enter the model. A full campaign yields $17 \times 12 = 204$ weather predictors. Latitude and longitude bring the total to 206 in the weather-only specification.}
+
+\deleted{Monthly aggregation preserves dimensional stability (\mbox{$P_H \le 206$}) while aligning features with broader crop developmental phases \mbox{\citep{Hoffman2020}}. Sub-monthly tabular concatenation would induce severe multicollinearity on historical samples \mbox{\citep{Sharmaetal2025}}; high-frequency decad dynamics are evaluated separately through sequential deep architectures} \red{Month-specific predictors retain the timing of exposure, since weather effects vary across developmental phases \citep{Hoffman2020}.}
+
+\red{For the recurrent model, we aggregate the same daily weather observations into consecutive blocks of 5, 10, or 30 days. Each block supplies 17 weather values at one step in the input sequence. We compare forecast accuracy across these three aggregation lengths on the validation years, adapting the experiment of \citet{Yinetal2026} in s}ection~\ref{sec:meth_lstm}.
+
+\endgroup
 
 \subsection{Crop Campaign Timeline and Multi-Horizon Feature Expansion}
 \label{sec:meth_timeline_horizons}
@@ -130,6 +141,7 @@ where $\min_i$ and $\max_i$ define the spatial boundaries of the panel domain. T
 \label{sec:meth_models}
 
 We compare a deterministic trend benchmark, regularized linear regression, tree ensembles, and recurrent networks to evaluate the contribution of weather inputs and model complexity.
+\red{The linear and tree models use the monthly weather predictors defined in Section~\ref{sec:meth_temporal_mismatch}.}
 
 \subsection{Reference Baseline: Naive Deterministic Trend Benchmark}
 \label{sec:meth_baselines}
@@ -420,7 +432,7 @@ where the variance of the mean differential is estimated using a Newey--West (HA
 \subsection{Residual Diagnostics}
 \label{sec:meth_residual_diagnostics}
 
-Valid statistical inference requires verifying that out-of-sample forecast residuals $e_{c,Y}^{(H)}$ do not exhibit persistent temporal autocorrelation or uncontrolled spatial clustering:
+\deleted{Valid statistical inference requires verifying that} \red{We examine} out-of-sample forecast residuals $e_{c,Y}^{(H)}$ \deleted{do not exhibit persistent temporal autocorrelation or uncontrolled spatial clustering:} \red{to assess whether errors persist over time or cluster across counties.}
 \begin{enumerate}
     \item \textbf{Temporal Autocorrelation ($\text{AR}(1)$):} For each individual county $c$, we compute the first-order serial correlation coefficient of out-of-sample forecast errors across the 15 test years:
     \begin{equation}
