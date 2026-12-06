@@ -77,6 +77,7 @@
 ### 3. Author Voice, Register, and Zero LLM Markers
 - The author is an Italian data-science MSc student writing in professional C1 English.
 - Adopt a lean, direct, and "asciutto" (dry) tone. Avoid verbose circumlocutions, nested subordinate clauses, filler transitions, and syntactic complexity.
+- Write as concisely as clarity allows. State the main point first and make the link between the research question and each analysis explicit in plain language.
 - **Banned LLM Patterns**:
   - *No contrastive binary structures*: Ban `rather than`, `not X, but Y`, `instead of A, we do B`. State choices assertively and directly.
   - *No dramatic discourse adverbs*: Ban sentence starters like `Crucially,`, `Importantly,`, `Notably,`, `Remarkably,`, `Intriguingly,`. Start directly with the subject or factual observation.
