@@ -40,7 +40,7 @@ Training targets are $\epsilon_{c,t} = y_{c,t} - \hat{\tau}_{c,t}$. On held-out 
 
 The prediction target is a single annual scalar per county ($\epsilon_{c,Y} \in \mathbb{R}$), while daily weather is represented by $K = 17$ indicators. One feature per indicator per day across 365 days would generate $6{,}205$ features per county-year\deleted{, inducing severe multicollinearity and variance inflation}.
 
-To preserve phenological timing while restricting dimensionality, daily weather fields are aggregated into calendar monthly blocks. \red{For example, we sum daily precipitation and average daily mean temperature.}
+To preserve phenological timing while restricting dimensionality, daily weather fields are aggregated into calendar monthly blocks. \red{For example, monthly precipitation is the sum of daily totals. Monthly mean temperature is the average of daily means.}
 \begin{equation}
     w_{k, j} = 
     \begin{cases}
