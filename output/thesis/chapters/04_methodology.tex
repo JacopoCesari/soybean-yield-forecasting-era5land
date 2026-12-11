@@ -38,9 +38,9 @@ Training targets are $\epsilon_{c,t} = y_{c,t} - \hat{\tau}_{c,t}$. On held-out 
 \begingroup
 \setlength{\emergencystretch}{3em}
 
-The prediction target is a single annual scalar per county ($\epsilon_{c,Y} \in \mathbb{R}$), while \deleted{meteorological forcing operates daily across} \red{daily weather is represented by} $K = 17$ indicators. \deleted{Ingesting unconstrained daily weather across 365 days generates approximately} \red{Using a separate feature for each day and indicator would give} $6{,}205$ \red{weather }features per county-year\deleted{, inducing severe multicollinearity and variance inflation} \red{in a 365-day campaign}.
+The prediction target is a single annual scalar per county ($\epsilon_{c,Y} \in \mathbb{R}$), while daily weather is represented by $K = 17$ indicators. One feature per indicator per day across 365 days would generate $6{,}205$ features per county-year\deleted{, inducing severe multicollinearity and variance inflation}.
 
-To preserve \deleted{phenological} \red{seasonal} timing while restricting dimensionality, daily weather fields are aggregated \deleted{into structured monthly blocks:} \red{by calendar month. For example, we sum daily precipitation and average daily mean temperature. The rule below combines daily values $v_{k,d}$ into one summary $w_{k,j}$ per indicator and month.}
+To preserve phenological timing while restricting dimensionality, daily weather fields are aggregated into calendar monthly blocks. \red{For example, we sum daily precipitation and average daily mean temperature.}
 \begin{equation}
     w_{k, j} = 
     \begin{cases}
@@ -53,9 +53,9 @@ where $\mathcal{K}_{\text{flux}} = \{P, SSRD, ET_0, P-ET_0, GDD, HD_{30}, HD_{35
 
 \red{At each forecast cutoff, the tabular input has one row per county-year. As in \citet{ChenZhang2026}, each indicator--month pair has its own predictor column. For example, June and July precipitation occupy separate columns in the same row. Only months observed by the cutoff enter the model. A full campaign yields $17 \times 12 = 204$ weather predictors. Latitude and longitude bring the total to 206 in the weather-only specification.}
 
-\deleted{Monthly aggregation preserves dimensional stability (\mbox{$P_H \le 206$}) while aligning features with broader crop developmental phases \mbox{\citep{Hoffman2020}}. Sub-monthly tabular concatenation would induce severe multicollinearity on historical samples \mbox{\citep{Sharmaetal2025}}; high-frequency decad dynamics are evaluated separately through sequential deep architectures} \red{Month-specific predictors retain the timing of exposure, since weather effects vary across developmental phases \citep{Hoffman2020}.}
+Monthly aggregation preserves dimensional stability ($P_H \le 206$) while aligning features with broader crop developmental phases \citep{Hoffman2020}. \deleted{Sub-monthly tabular concatenation would induce severe multicollinearity on historical samples \mbox{\citep{Sharmaetal2025}}; high-frequency decad dynamics are evaluated separately through sequential deep architectures \mbox{(Section~\ref{sec:meth_lstm}).}}
 
-\red{For the recurrent model, we aggregate the same daily weather observations into consecutive blocks of 5, 10, or 30 days. Each block supplies 17 weather values at one step in the input sequence. We compare forecast accuracy across these three aggregation lengths on the validation years, adapting the experiment of \citet{Yinetal2026} in s}ection~\ref{sec:meth_lstm}.
+\red{For the recurrent model, we aggregate the same daily weather observations into consecutive blocks of 5, 10, or 30 days. Each block supplies 17 weather values at one step in the input sequence. We compare forecast accuracy across these three aggregation lengths on the validation years, adapting the experiment of \citet{Yinetal2026}.} See Section~\ref{sec:meth_lstm} for the recurrent model.
 
 \endgroup
 
@@ -109,7 +109,7 @@ where $\mathbf{\Theta}_H$ denotes the parameter vector. Direct forecasting preve
 \subsection{Pooled Panel Estimation and County-Level Evaluation}
 \label{sec:meth_pooled_panel}
 
-Models are estimated within a pooled cross-sectional panel framework across all $C = 135$ counties simultaneously. Separate county-by-county estimation with 60 to 74 historical observations causes parameter collapse ($P_H > T$) against feature vectors with up to 206 variables. Pooling expands sample size to $N_{\text{train}} = 135 \times |\mathcal{T}_{\text{train}}(Y)|$ observations. The initial training partition (1951--2010) provides $8{,}100$ county-years, expanding to $9{,}990$ observations at the final 2025 fold.
+Models are estimated within a pooled cross-sectional panel framework across all $C = 135$ counties simultaneously. \deleted{Separate county-by-county estimation with 60 to 74 historical observations causes parameter collapse ($P_H > T$) against feature vectors with up to 206 variables.} \red{With separate models for each county, the number of predictors (up to 206) can exceed the number of training observations (60 to 74).} Pooling expands sample size to $N_{\text{train}} = 135 \times |\mathcal{T}_{\text{train}}(Y)|$ observations. The initial training partition (1951--2010) provides $8{,}100$ county-years, expanding to $9{,}990$ observations at the final 2025 fold.
 
 While estimation parameters are pooled, predictions remain county-specific: for each county $c$ and year $Y$, the model generates an individual anomaly forecast $\hat{\epsilon}_{c,Y}^{(H)}$ by evaluating localized weather series and spatial coordinates $(\tilde{\text{Lat}}_c, \tilde{\text{Lon}}_c)$. County yield forecasts are reconstructed using county-specific trends $\hat{\tau}_{c,Y}$. Empirical skill is evaluated both across the pooled panel and via annual regional averages (Section~\ref{sec:meth_evaluation}).
 
@@ -141,7 +141,7 @@ where $\min_i$ and $\max_i$ define the spatial boundaries of the panel domain. T
 \label{sec:meth_models}
 
 We compare a deterministic trend benchmark, regularized linear regression, tree ensembles, and recurrent networks to evaluate the contribution of weather inputs and model complexity.
-\red{The linear and tree models use the monthly weather predictors defined in Section~\ref{sec:meth_temporal_mismatch}.}
+The linear and tree models use the monthly predictors defined in Section~\ref{sec:meth_temporal_mismatch}.
 
 \subsection{Reference Baseline: Naive Deterministic Trend Benchmark}
 \label{sec:meth_baselines}
@@ -432,7 +432,7 @@ where the variance of the mean differential is estimated using a Newey--West (HA
 \subsection{Residual Diagnostics}
 \label{sec:meth_residual_diagnostics}
 
-\deleted{Valid statistical inference requires verifying that} \red{We examine} out-of-sample forecast residuals $e_{c,Y}^{(H)}$ \deleted{do not exhibit persistent temporal autocorrelation or uncontrolled spatial clustering:} \red{to assess whether errors persist over time or cluster across counties.}
+\deleted{Valid statistical inference requires verifying that} We use diagnostics on out-of-sample forecast residuals $e_{c,Y}^{(H)}$ to describe temporal autocorrelation and spatial clustering.
 \begin{enumerate}
     \item \textbf{Temporal Autocorrelation ($\text{AR}(1)$):} For each individual county $c$, we compute the first-order serial correlation coefficient of out-of-sample forecast errors across the 15 test years:
     \begin{equation}
